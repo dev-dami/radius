@@ -1,0 +1,29 @@
+[package]
+name = "radius-rune"
+version = "0.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Radius shell ported to the Rune GPU UI framework"
+
+[[bin]]
+name = "radius-rune"
+path = "src/main.rs"
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc", default-features = false, features = ["x11", "png", "accessibility"] }
+
+# A standalone workspace, so the Electron pnpm monorepo above stays untouched.
+[workspace]
+
+# Cargo does not inherit Rune's patches from a git dependency: same URL, same rev.
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "090e885b0eecb3d0ced9b252c6729c81bdff89bc" }
