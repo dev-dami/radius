@@ -6,6 +6,7 @@ import { join } from 'node:path'
 
 import {
   createLoginShellEnvProtocolParser,
+  getEnhancedPath,
   getShellEnhancedProcessEnv,
   mergePathValues,
   resetLoginShellEnvCache,
@@ -72,6 +73,44 @@ test('mergePathValues keeps first occurrence and drops duplicates and blanks', (
     '/a:/b:/c:/d',
   )
   assert.equal(mergePathValues(undefined, null), '')
+})
+
+function withWin32Platform<T>(run: () => T): T {
+  const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
+  Object.defineProperty(process, 'platform', { value: 'win32' })
+  try {
+    return run()
+  } finally {
+    if (originalPlatform) Object.defineProperty(process, 'platform', originalPlatform)
+  }
+}
+
+test('mergePathValues uses the Windows delimiter and keeps drive colons', () => {
+  withWin32Platform(() => {
+    assert.equal(
+      mergePathValues('C:\\a;C:\\b', 'C:\\b;D:\\c', '', undefined, 'C:\\a'),
+      'C:\\a;C:\\b;D:\\c',
+    )
+  })
+})
+
+test('getEnhancedPath adds no POSIX fallback directories on Windows', () => {
+  const previousPath = process.env.PATH
+  const previousBun = process.env.BUN_INSTALL
+  process.env.PATH = 'C:\\x;D:\\y'
+  delete process.env.BUN_INSTALL
+  try {
+    withWin32Platform(() => {
+      const result = getEnhancedPath()
+      assert.ok(!result.includes('/opt/homebrew/bin'), `unexpected POSIX fallback in ${result}`)
+      assert.equal(result, 'C:\\x;D:\\y')
+    })
+  } finally {
+    if (previousPath === undefined) delete process.env.PATH
+    else process.env.PATH = previousPath
+    if (previousBun === undefined) delete process.env.BUN_INSTALL
+    else process.env.BUN_INSTALL = previousBun
+  }
 })
 
 test('login shell protocol completes only on its end frame across arbitrary chunks', () => {
