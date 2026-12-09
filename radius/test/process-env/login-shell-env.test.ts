@@ -67,17 +67,9 @@ async function withEnv<T>(
   }
 }
 
-test('mergePathValues keeps first occurrence and drops duplicates and blanks', () => {
-  assert.equal(
-    mergePathValues('/a:/b', '/b:/c', '', undefined, '/a:/d'),
-    '/a:/b:/c:/d',
-  )
-  assert.equal(mergePathValues(undefined, null), '')
-})
-
-function withWin32Platform<T>(run: () => T): T {
+function withPlatform<T>(platform: NodeJS.Platform, run: () => T): T {
   const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
-  Object.defineProperty(process, 'platform', { value: 'win32' })
+  Object.defineProperty(process, 'platform', { value: platform })
   try {
     return run()
   } finally {
@@ -85,8 +77,18 @@ function withWin32Platform<T>(run: () => T): T {
   }
 }
 
+test('mergePathValues keeps first occurrence and drops duplicates and blanks', () => {
+  withPlatform('darwin', () => {
+    assert.equal(
+      mergePathValues('/a:/b', '/b:/c', '', undefined, '/a:/d'),
+      '/a:/b:/c:/d',
+    )
+    assert.equal(mergePathValues(undefined, null), '')
+  })
+})
+
 test('mergePathValues uses the Windows delimiter and keeps drive colons', () => {
-  withWin32Platform(() => {
+  withPlatform('win32', () => {
     assert.equal(
       mergePathValues('C:\\a;C:\\b', 'C:\\b;D:\\c', '', undefined, 'C:\\a'),
       'C:\\a;C:\\b;D:\\c',
@@ -100,7 +102,7 @@ test('getEnhancedPath adds no POSIX fallback directories on Windows', () => {
   process.env.PATH = 'C:\\x;D:\\y'
   delete process.env.BUN_INSTALL
   try {
-    withWin32Platform(() => {
+    withPlatform('win32', () => {
       const result = getEnhancedPath()
       assert.ok(!result.includes('/opt/homebrew/bin'), `unexpected POSIX fallback in ${result}`)
       assert.equal(result, 'C:\\x;D:\\y')
