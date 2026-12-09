@@ -68,7 +68,7 @@ test('shared loader still probes the disk on darwin', () => {
     const { loadNativeModule, touched } = runLoader()
     assert.equal(loadNativeModule('macos-dock', 'dock_bridge.node'), null)
     assert.ok(touched.some(entry => entry.startsWith('existsSync ')))
-    assert.ok(touched.includes('require /app/native/macos-dock/build/Release/dock_bridge.node'))
+    assert.ok(touched.includes(`require ${join('/app', 'native', 'macos-dock', 'build', 'Release', 'dock_bridge.node')}`))
   })
 })
 
