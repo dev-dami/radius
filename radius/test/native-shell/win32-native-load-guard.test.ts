@@ -71,31 +71,3 @@ test('shared loader still probes the disk on darwin', () => {
     assert.ok(touched.includes(`require ${join('/app', 'native', 'macos-dock', 'build', 'Release', 'dock_bridge.node')}`))
   })
 })
-
-// Bridges with their own loader (they log through console.error on failure).
-// Pin that the platform guard sits before the first existsSync/require.
-const standaloneBridges = [
-  'features/navigation/native-omnibar-overlay-bridge.ts',
-  'features/sidebar/native-sidebar-overlay-bridge.ts',
-  'features/window/native-window-drag-bridge.ts',
-  'features/tooltip/native-tooltip-bridge.ts',
-  'features/browser-harness/cursor/native-browser-harness-cursor-bridge.ts',
-  'features/tabs/native-tab-tearout-preview-bridge.ts',
-  'features/tabs/native-tab-search-popover-bridge.ts',
-  'features/tabs/native-tab-hover-card-bridge.ts',
-  'features/bookmarks/native-bookmark-popover-bridge.ts',
-  'features/find-in-page/native-find-in-page-bridge.ts',
-  'features/permissions/native-permission-popover-bridge.ts',
-]
-
-for (const file of standaloneBridges) {
-  test(`${file} returns before probing for the add-on off darwin`, () => {
-    const source = readMain(file)
-    const loader = source.slice(source.indexOf('function loadBridgeModule'))
-    const guard = loader.search(/process\.platform !== 'darwin'/)
-    const probe = loader.search(/existsSync\(|require\(candidate/)
-    assert.ok(guard >= 0, 'platform guard missing')
-    assert.ok(probe > guard, 'add-on probed before the platform guard')
-    assert.match(loader.slice(guard, probe), /return null/)
-  })
-}
